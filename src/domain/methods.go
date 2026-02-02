@@ -18,6 +18,24 @@ func NewGame() *game {
 	}
 }
 
+func RemakeGame(field [][]int) *game {
+
+	g := game {
+		uuid: generateSimpleID(),
+		board: &board{
+			field: [3][3]int{},
+		},
+	}
+
+	for i := 0; i < 3; i++ {
+		for j := 0; j < 3; j++ {
+			g.board.field[i][j] = field[i][j]
+		}
+	}
+
+	return &g
+}
+
 func generateSimpleID() string {
 	return fmt.Sprintf("game_%d_%d",
 		time.Now().UnixNano(),
@@ -28,7 +46,7 @@ func (g *game) check() bool {
 	return true
 }
 
-func (g *game) nextMove (p int) [2]int {
+func (g *game) NextMove (p int) [2]int {
 
 	score := -1000
 	var move = [2]int {-1, -1}
@@ -47,9 +65,7 @@ func (g *game) nextMove (p int) [2]int {
 				}
 
 				g.UndoMove(i, j)
-
 			}
-
 		}
 	}
 
@@ -116,7 +132,7 @@ func changePlayer(p int) int {
 }
 
 
-func (board *board) CheckWin(p int)  bool{
+func (board *board) CheckWin(p int) bool{
 
 	for i := 0; i < 3; i++ {
 		if board.field[i][0] == p && board.field[i][1] == p && board.field[i][2] == p {
@@ -196,12 +212,12 @@ func (g *game) PrintBoard() {
 
 func (g *game) MakeMove(x int, y int, p int) bool {
 
-	if x < 0 || x > 3 || y < 0 || y > 3 {
+	if x < 0 || x > 2 || y < 0 || y > 2 {
 		return false
 	}
 
-	x = x - 1
-	y = y - 1
+	// x = x - 1
+	// y = y - 1
 
 	if g.board.field[x][y] != 0 {
 		return false
