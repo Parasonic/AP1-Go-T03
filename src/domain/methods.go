@@ -9,8 +9,8 @@ import (
 const Player1 = 1
 const Player2 = 2
 
-func NewGame() *game {
-	return &game{
+func NewGame() *Game {
+	return &Game{
 		uuid: generateSimpleID(),
 		board: &board{
 			field: [3][3]int{},
@@ -18,9 +18,9 @@ func NewGame() *game {
 	}
 }
 
-func RemakeGame(field [][]int) *game {
+func RemakeGame(field [3][3]int) *Game {
 
-	g := game {
+	g := Game{
 		uuid: generateSimpleID(),
 		board: &board{
 			field: [3][3]int{},
@@ -36,20 +36,24 @@ func RemakeGame(field [][]int) *game {
 	return &g
 }
 
+// func (b *board) getField() [3][3]int {
+// 	return b.field
+// }
+
 func generateSimpleID() string {
 	return fmt.Sprintf("game_%d_%d",
 		time.Now().UnixNano(),
 		time.Now().Unix())
 }
 
-func (g *game) check() bool {
+func (g *Game) check() bool {
 	return true
 }
 
-func (g *game) NextMove (p int) [2]int {
+func (g *Game) NextMove(p int) [2]int {
 
 	score := -1000
-	var move = [2]int {-1, -1}
+	var move = [2]int{-1, -1}
 
 	for i := 0; i < 3; i++ {
 		for j := 0; j < 3; j++ {
@@ -72,10 +76,10 @@ func (g *game) NextMove (p int) [2]int {
 	return move
 }
 
-func (g *game) miniMax (p int, aiPlayer int) int {
+func (g *Game) miniMax(p int, aiPlayer int) int {
 
 	if p == aiPlayer {
-		
+
 		if g.board.CheckWin(p) {
 			return -10
 		}
@@ -119,7 +123,7 @@ func (g *game) miniMax (p int, aiPlayer int) int {
 
 	if p != aiPlayer {
 		score *= -1
-	} 
+	}
 	return score
 }
 
@@ -131,8 +135,7 @@ func changePlayer(p int) int {
 	}
 }
 
-
-func (board *board) CheckWin(p int) bool{
+func (board *board) CheckWin(p int) bool {
 
 	for i := 0; i < 3; i++ {
 		if board.field[i][0] == p && board.field[i][1] == p && board.field[i][2] == p {
@@ -178,15 +181,15 @@ func CheckWin(board [3][3]int, p int) bool {
 	return false
 }
 
-func (g *game) GetBoard() *board {
+func (g *Game) GetBoard() *board {
 	return g.board
 }
 
-func (g *game) GetField() [3][3]int {
+func (g *Game) GetField() [3][3]int {
 	return g.board.field
 }
 
-func (g *game) isBoardFull() bool {
+func (g *Game) isBoardFull() bool {
 	for i := 0; i < 3; i++ {
 		for j := 0; j < 3; j++ {
 			if g.board.field[i][j] == 0 {
@@ -197,11 +200,11 @@ func (g *game) isBoardFull() bool {
 	return true
 }
 
-func (g *game) PrintUuid() {
+func (g *Game) PrintUuid() {
 	fmt.Printf("%s\n", g.uuid)
 }
 
-func (g *game) PrintBoard() {
+func (g *Game) PrintBoard() {
 	for i := 0; i < 3; i++ {
 		fmt.Printf("%d %d %d\n",
 			g.board.field[i][0],
@@ -210,7 +213,7 @@ func (g *game) PrintBoard() {
 	}
 }
 
-func (g *game) MakeMove(x int, y int, p int) bool {
+func (g *Game) MakeMove(x int, y int, p int) bool {
 
 	if x < 0 || x > 2 || y < 0 || y > 2 {
 		return false
@@ -229,6 +232,6 @@ func (g *game) MakeMove(x int, y int, p int) bool {
 
 }
 
-func (g *game) UndoMove(x int, y int) {
+func (g *Game) UndoMove(x int, y int) {
 	g.board.field[x][y] = 0
 }
