@@ -8,12 +8,12 @@ import (
 
 
 func NewStorage() *storage {
-	s := storage{}
-	return &s
+	s := &storage{}
+	return s
 }
 
 func (s *storage) Create() string {
-	g := storageGame{
+	g := &storageGame{
 		uuid: generateSimpleID(),
 		field: [3][3]int{},
 	}

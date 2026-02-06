@@ -1,10 +1,10 @@
-package datasource
+package service
 
 import (
 	"test/domain"
 )
 
-type serviceInternal interface {
+type repo interface {
 	Create() string
 	Read(uuid string) (*domain.Game, bool)
 	Update(uuid string, dg *domain.Game) bool
@@ -12,6 +12,6 @@ type serviceInternal interface {
 }
 
 type Service struct {
-	repo serviceInternal
+	repo repo
 
 }

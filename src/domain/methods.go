@@ -213,6 +213,18 @@ func (g *Game) PrintBoard() {
 	}
 }
 
+func (g *Game) BoardText() string {
+	var res string
+	res += "UUID: " + g.uuid + "\n"
+	for i := 0; i < 3; i++ {
+		res += fmt.Sprintf("%d %d %d\n",
+				g.board.field[i][0],
+				g.board.field[i][1],
+				g.board.field[i][2])
+	}
+	return res
+}
+
 func (g *Game) MakeMove(x int, y int, p int) bool {
 
 	if x < 0 || x > 2 || y < 0 || y > 2 {
