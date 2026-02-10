@@ -4,8 +4,6 @@ import (
 	"fmt"
 	"net/http"
 	"test/domain"
-
-	// "test/domain"
 	"strconv"
 	"strings"
 )
@@ -52,13 +50,11 @@ func (web *Web) show(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
-	content := domain.BoardText()
-	content += "\n" + "Invoke-WebRequest -Uri \"http://localhost:8090/game/" + uuid + "\" -Method GET -UseBasicParsing"
+	content := `<pre style="font-family: monospace; white-space: pre-wrap;">`	
+	content += web.showTemplate(domain)
 
-	keys := req.URL.Query()
-	content += fmt.Sprintf("\n%s", keys)
-	
 	fmt.Fprintf(w, content)
 }
 
@@ -76,8 +72,8 @@ func (web *Web) move(w http.ResponseWriter, req *http.Request) {
 	} 
 
 	// board := req.URL.Query().Get("board")  // ?board=000X000000000000
-	x := req.URL.Query().Get("x")
-	y := req.URL.Query().Get("y")
+	key1 := req.URL.Query().Get("x")
+	key2 := req.URL.Query().Get("y")
 
 	// err2 := web.checkKey(board)
 	// if err2 != nil {
@@ -89,27 +85,46 @@ func (web *Web) move(w http.ResponseWriter, req *http.Request) {
 
 	// domain, err3 := web.service.MakeMove(uuid, field)
 
+	x, y, err2 := web.convertCoordinats(key1, key2)
+	if err2 != nil {
+		http.Error(w, fmt.Sprintf("Ошибка: %v", err2), http.StatusNotFound)
+		return
+	}
 
-	domain, err3 := web.service.MakeMove(uuid, x, y)
-
+	_, err3 := web.service.MakeMove(uuid, x, y)
 	if err3 != nil {
 		http.Error(w, fmt.Sprintf("Ошибка: %v", err3), http.StatusNotFound)
 		return
 	}
 
-	var content string
-	// content += "=== Матрица из запроса ===\n"
-    // content += web.printBoard(field) + "\n"
-    content += "=== Текущее поле ===\n"
-    content += domain.BoardText()
+	// var content string
+	// // content += "=== Матрица из запроса ===\n"
+    // // content += web.printBoard(field) + "\n"
+    // content += "=== Текущее поле ===\n"
+    // content += domain.BoardText()
 
-	w.WriteHeader(http.StatusOK)
-	fmt.Fprintf(w, content)
+	// w.WriteHeader(http.StatusOK)
+	// fmt.Fprintf(w, content)
+
+
+
+
+	http.Redirect(w, req, fmt.Sprintf("/game/%s", uuid), http.StatusSeeOther) 
 
 }
 
 func (web *Web) convertCoordinats(x string, y string) (int, int, error) {
-	
+	res1, err := strconv.Atoi(x)
+	if err != nil {
+		return -1, -1, err
+	}
+
+	res2, err2 := strconv.Atoi(y)
+	if err2 != nil {
+		return -1, -1, err2
+	}
+
+	return res1, res2, nil
 }
 
 func (web *Web) convertBoard(param string) [3][3]int {
@@ -148,4 +163,40 @@ func (web *Web) printBoard(field [3][3]int) string {
         sb.WriteString("\n")
     }
     return sb.String()
+}
+
+func (web *Web) showTemplate(game *domain.Game) string {
+    var res string
+    dto := game.ToData()
+
+	res += "UUID: " + dto.UUID + "\n"
+	res += "Is draw: " + strconv.FormatBool(dto.IsDraw) + "\n"
+	res += "Is finished: " + strconv.FormatBool(dto.IsFinished) + "\n"
+	res += "Winner: " + strconv.FormatInt(int64(dto.Winner), 10) + "\n"
+
+    res += "<table border='1' style='border-collapse:collapse;font-family:monospace;font-size:12px;'>"
+    for x := 0; x < 3; x++ { 
+        res += "<tr>"
+        for y := 0; y < 3; y++ {
+            cell := dto.Board[x][y]
+            res += "<td style='width:30px;height:30px;text-align:center;'>"
+            
+            if cell == 0 {
+                res += fmt.Sprintf(
+                    `<a href="/game/%s/move?x=%d&y=%d">%d</a>`, 
+                    dto.UUID, x, y, cell)
+            } else {
+                res += fmt.Sprintf("%d", cell)
+            }
+            res += "</td>"
+        }
+        res += "</tr>\n"
+    }
+    res += "</table>"
+	res += "\n" + `<a href="/start">Новая игра</a>`
+	res += "\n" + "Invoke-WebRequest -Uri \"http://localhost:8090/game/" + dto.UUID + "\" -Method GET -UseBasicParsing\""
+	res += "\n" + "Invoke-WebRequest -Uri \"http://localhost:8090/game/" + dto.UUID + "\"move?x=1&y=1 -Method GET -UseBasicParsing\""
+	res += "\n" + "curl -X GET \"http://localhost:8090/game/" + dto.UUID + "\""
+	res += "\n" + "curl -X GET \"http://localhost:8090/game/" + dto.UUID + "/move?x=1&y=1\""
+    return res
 }

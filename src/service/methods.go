@@ -53,15 +53,11 @@ func (service *Service) MakeMove(uuid string, x int, y int) (*domain.Game, error
 		return nil, err
 	}
 
-	if domainGame.IsBoardFull() {
-		return nil, domain.ErrMoveOnFullBoard
+	_, err2 := domainGame.IsGameFinished()
+
+	if err2 != nil {
+		return nil, domain.ErrGameFinished
 	}
-
-	// ok, err2, x, y := domainGame.ValidateBoard(new)
-
-	// if !ok {
-	// 	return nil, err2
-	// }
 
 	_, err3 := domainGame.MakeMove(x, y, 2)
 	if err3 != nil {
@@ -69,6 +65,15 @@ func (service *Service) MakeMove(uuid string, x int, y int) (*domain.Game, error
 	}
 
 	domainGame.EvaluateGame()
+
+	_, err4 := domainGame.IsGameFinished()
+
+	if err4 == nil {
+		next := domainGame.NextMove(1)
+		domainGame.MakeMove(next[0], next[1], 1)
+		domainGame.EvaluateGame()
+	}
+
 	service.repo.Update(uuid, domainGame)
 
 	return domainGame, nil
@@ -105,7 +110,7 @@ func (service *Service) MakeMove(uuid string, x int, y int) (*domain.Game, error
 
 // }
 
-func (*Service) aiMove(uuid string) {
-
-}
+// func (*Service) aiMove(domain *domain.Game) {
+// 	domain.NextMove(2)
+// }
 

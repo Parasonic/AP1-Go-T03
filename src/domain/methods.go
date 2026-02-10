@@ -2,6 +2,7 @@ package domain
 
 import (
 	"fmt"
+	// "strconv"
 	// "os"
 	// "time"
 )
@@ -139,54 +140,109 @@ func (g *Game) NextMove(p int) [2]int {
 
 func (g *Game) miniMax(p int, aiPlayer int) int {
 
-	if p == aiPlayer {
-
-		if g.board.CheckWin(p) {
-			return -10
-		}
-		if g.board.CheckWin(changePlayer(p)) {
-			return 10
-		}
-
-	} else {
-
-		if g.board.CheckWin(changePlayer(p)) {
-			return 10
-		}
-		if g.board.CheckWin(p) {
-			return -10
-		}
-
+	// Базовые случаи
+	if g.board.CheckWin(aiPlayer) {
+		return 10
 	}
-
+	if g.board.CheckWin(changePlayer(aiPlayer)) {
+		return -10
+	}
 	if g.IsBoardFull() {
 		return 0
 	}
 
-	score := -1000
-	for i := 0; i < 3; i++ {
-		for j := 0; j < 3; j++ {
-			if g.board.field[i][j] == 0 {
+	if p == aiPlayer {
+		// Ход AI → максимум
+		best := -1000
 
-				g.MakeMove(i, j, p)
-				res := g.miniMax(changePlayer(p), aiPlayer)
+		for i := 0; i < 3; i++ {
+			for j := 0; j < 3; j++ {
+				if g.board.field[i][j] == 0 {
+					g.MakeMove(i, j, p)
 
-				if res > score {
-					score = res
+					res := g.miniMax(changePlayer(p), aiPlayer)
+					if res > best {
+						best = res
+					}
+
+					g.UndoMove(i, j)
 				}
-
-				g.UndoMove(i, j)
-
 			}
-
 		}
-	}
+		return best
+	} else {
+		// Ход противника → минимум
+		best := 1000
 
-	if p != aiPlayer {
-		score *= -1
+		for i := 0; i < 3; i++ {
+			for j := 0; j < 3; j++ {
+				if g.board.field[i][j] == 0 {
+					g.MakeMove(i, j, p)
+
+					res := g.miniMax(changePlayer(p), aiPlayer)
+					if res < best {
+						best = res
+					}
+
+					g.UndoMove(i, j)
+				}
+			}
+		}
+		return best
 	}
-	return score
 }
+
+
+// func (g *Game) miniMax(p int, aiPlayer int) int {
+
+// 	if p == aiPlayer {
+
+// 		if g.board.CheckWin(p) {
+// 			return -10
+// 		}
+// 		if g.board.CheckWin(changePlayer(p)) {
+// 			return 10
+// 		}
+
+// 	} else {
+
+// 		if g.board.CheckWin(changePlayer(p)) {
+// 			return 10
+// 		}
+// 		if g.board.CheckWin(p) {
+// 			return -10
+// 		}
+
+// 	}
+
+// 	if g.IsBoardFull() {
+// 		return 0
+// 	}
+
+// 	score := -1000
+// 	for i := 0; i < 3; i++ {
+// 		for j := 0; j < 3; j++ {
+// 			if g.board.field[i][j] == 0 {
+
+// 				g.MakeMove(i, j, p)
+// 				res := g.miniMax(changePlayer(p), aiPlayer)
+
+// 				if res > score {
+// 					score = res
+// 				}
+
+// 				g.UndoMove(i, j)
+
+// 			}
+
+// 		}
+// 	}
+
+// 	if p != aiPlayer {
+// 		score *= -1
+// 	}
+// 	return score
+// }
 
 func changePlayer(p int) int {
 	if p == Player1 {
@@ -261,6 +317,13 @@ func (g *Game) IsBoardFull() bool {
 	return true
 }
 
+func (g *Game) IsGameFinished() (bool, error) {
+	if g.isFinished {
+		return true, ErrGameFinished
+	}
+	return false, nil
+}
+
 func (g *Game) PrintUuid() {
 	fmt.Printf("%s\n", g.uuid)
 }
@@ -278,17 +341,20 @@ func (g *Game) PrintBoard() {
 	}
 }
 
-func (g *Game) BoardText() string {
-	var res string
-	res += "UUID: " + g.uuid + "\n"
-	for i := 0; i < 3; i++ {
-		res += fmt.Sprintf("%d %d %d\n",
-				g.board.field[i][0],
-				g.board.field[i][1],
-				g.board.field[i][2])
-	}
-	return res
-}
+// func (g *Game) BoardText() string {
+// 	var res string
+// 	res += "UUID: " + g.uuid + "\n"
+// 	for i := 0; i < 3; i++ {
+// 		res += fmt.Sprintf("%d %d %d\n",
+// 				g.board.field[i][0],
+// 				g.board.field[i][1],
+// 				g.board.field[i][2])
+// 	}
+// 	res += "Is draw: " + strconv.FormatBool(g.isDraw) + "\n"
+// 	res += "Is finished: " + strconv.FormatBool(g.isFinished) + "\n"
+// 	res += "Winner: " + strconv.FormatInt(int64(g.winner), 10) + "\n"
+// 	return res
+// }
 
 func (g *Game) CheckMove(x int, y int, p int) (bool, error) {
 
@@ -299,7 +365,7 @@ func (g *Game) CheckMove(x int, y int, p int) (bool, error) {
 	if g.board.field[x][y] != 0 {
 		return false, ErrInvalidCoordinates
 	}
-	
+
 	return true, nil
 }
 
@@ -309,6 +375,11 @@ func (g *Game) MakeMove(x int, y int, p int) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+
+	if g.isFinished {
+		return false, ErrGameFinished
+	}
+
 	g.board.field[x][y] = p
 
 	return true, nil
