@@ -3,52 +3,113 @@ package domain
 import (
 	"fmt"
 	// "os"
-	"time"
+	// "time"
 )
 
 const Player1 = 1
 const Player2 = 2
 
-func NewGame() *Game {
-	return &Game{
-		uuid: generateSimpleID(),
-		board: &board{
-			field: [3][3]int{},
-		},
-	}
+// func NewGame() *Game {
+// 	return &Game{
+// 		uuid: generateSimpleID(),
+// 		board: &board{
+// 			field: [3][3]int{},
+// 		},
+// 	}
+// }
+
+func RemakeGame(uuid string, field [3][3]int, isFinished, isDraw bool, winner int) *Game {
+    return &Game{
+        uuid:       uuid,
+        board:      &board{field: field}, // можно сразу присвоить
+        isFinished: isFinished,
+        isDraw:     isDraw,
+        winner:     winner,
+    }
 }
 
-func RemakeGame(field [3][3]int) *Game {
+// func RemakeGame(uuid string, field [3][3]int) *Game {
 
-	g := Game{
-		uuid: generateSimpleID(),
-		board: &board{
-			field: [3][3]int{},
-		},
-	}
+// 	g := Game{
+// 		uuid: uuid,
+// 		board: &board{
+// 			field: [3][3]int{},
+// 		},
+// 	}
 
-	for i := 0; i < 3; i++ {
-		for j := 0; j < 3; j++ {
-			g.board.field[i][j] = field[i][j]
-		}
-	}
+// 	for i := 0; i < 3; i++ {
+// 		for j := 0; j < 3; j++ {
+// 			g.board.field[i][j] = field[i][j]
+// 		}
+// 	}
 
-	return &g
-}
+// 	return &g
+// }
 
 // func (b *board) getField() [3][3]int {
 // 	return b.field
 // }
 
-func generateSimpleID() string {
-	return fmt.Sprintf("game_%d_%d",
-		time.Now().UnixNano(),
-		time.Now().Unix())
-}
+// func generateSimpleID() string {
+// 	return fmt.Sprintf("game_%d_%d",
+// 		time.Now().UnixNano(),
+// 		time.Now().Unix())
+// }
 
 func (g *Game) check() bool {
 	return true
 }
+
+
+func (g *Game) ValidateBoard(newField [3][3]int) (bool, error, int, int) {
+    currentField := g.GetField()
+    
+    var changes int
+	var lastMoveX, lastMoveY int = -1, -1
+    
+    // Проходим по всем клеткам
+    for i := 0; i < 3; i++ {
+        for j := 0; j < 3; j++ {
+            current := currentField[i][j]
+            new := newField[i][j]
+            
+            // Проверка на валидные значения
+            if new != 0 && new != Player1 && new != Player2 {
+                return false, fmt.Errorf("invalid value %d at position [%d][%d]", new, i, j), -1, -1
+            }
+            
+            // Если клетка изменилась
+            if current != new {
+                changes++
+				lastMoveX, lastMoveY = i, j
+                
+                // Нельзя изменить уже занятую клетку
+                if current != 0 {
+                    return false, fmt.Errorf("cell [%d][%d] was already occupied by player %d", 
+                        i, j, current), -1, -1
+                }
+                
+                // Нельзя "очистить" клетку (поставить 0 вместо фигуры)
+                if new == 0 {
+                    return false, fmt.Errorf("cannot clear cell [%d][%d]", i, j), -1, -1
+                }
+            }
+        }
+    }
+    
+    // Если изменений нет - поле валидно
+    if changes == 0 {
+        return true, nil, -1, -1
+    }
+    
+    // Если больше одного изменения
+    if changes > 1 {
+        return false, fmt.Errorf("more than one move detected: %d changes", changes), -1, -1
+    }
+    
+    return true, nil, lastMoveX, lastMoveY
+}
+
 
 func (g *Game) NextMove(p int) [2]int {
 
@@ -98,7 +159,7 @@ func (g *Game) miniMax(p int, aiPlayer int) int {
 
 	}
 
-	if g.isBoardFull() {
+	if g.IsBoardFull() {
 		return 0
 	}
 
@@ -189,7 +250,7 @@ func (g *Game) GetField() [3][3]int {
 	return g.board.field
 }
 
-func (g *Game) isBoardFull() bool {
+func (g *Game) IsBoardFull() bool {
 	for i := 0; i < 3; i++ {
 		for j := 0; j < 3; j++ {
 			if g.board.field[i][j] == 0 {
@@ -202,6 +263,10 @@ func (g *Game) isBoardFull() bool {
 
 func (g *Game) PrintUuid() {
 	fmt.Printf("%s\n", g.uuid)
+}
+
+func (g *Game) GetUuid() string{
+	return g.uuid
 }
 
 func (g *Game) PrintBoard() {
@@ -225,25 +290,51 @@ func (g *Game) BoardText() string {
 	return res
 }
 
-func (g *Game) MakeMove(x int, y int, p int) bool {
+func (g *Game) CheckMove(x int, y int, p int) (bool, error) {
 
 	if x < 0 || x > 2 || y < 0 || y > 2 {
-		return false
+		return false, ErrInvalidCoordinates
 	}
-
-	// x = x - 1
-	// y = y - 1
 
 	if g.board.field[x][y] != 0 {
-		return false
+		return false, ErrInvalidCoordinates
 	}
+	
+	return true, nil
+}
 
+func (g *Game) MakeMove(x int, y int, p int) (bool, error) {
+
+	_, err := g.CheckMove(x, y, p)
+	if err != nil {
+		return false, err
+	}
 	g.board.field[x][y] = p
 
-	return true
-
+	return true, nil
 }
 
 func (g *Game) UndoMove(x int, y int) {
 	g.board.field[x][y] = 0
+}
+
+func (g *Game) EvaluateGame() bool {
+    if g.board.CheckWin(Player1) {
+        g.isFinished = true
+		g.winner = Player1
+		return true
+    }
+    
+    if g.board.CheckWin(Player2) {
+		g.isFinished = true
+		g.winner = Player2
+		return true
+    }
+    
+	if g.IsBoardFull() {
+		g.isDraw = true
+		return true
+	}
+
+    return false
 }

@@ -7,4 +7,7 @@ type board struct {
 type Game struct {
 	uuid  string
 	board *board
+	isFinished bool
+	isDraw bool
+	winner int
 }
