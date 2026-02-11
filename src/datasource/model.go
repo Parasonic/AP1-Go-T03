@@ -1,7 +1,6 @@
 package datasource
 
 import (
-	// "test/domain"
 	"sync"
 )
 
@@ -16,5 +15,3 @@ type storageGame struct {
 	isDraw bool
 	winner int
 }
-
-

@@ -2,65 +2,20 @@ package domain
 
 import (
 	"fmt"
-	// "strconv"
-	// "os"
-	// "time"
 )
 
 const Player1 = 1
 const Player2 = 2
 
-// func NewGame() *Game {
-// 	return &Game{
-// 		uuid: generateSimpleID(),
-// 		board: &board{
-// 			field: [3][3]int{},
-// 		},
-// 	}
-// }
-
 func RemakeGame(uuid string, field [3][3]int, isFinished, isDraw bool, winner int) *Game {
     return &Game{
         uuid:       uuid,
-        board:      &board{field: field}, // можно сразу присвоить
+        board:      &board{field: field},
         isFinished: isFinished,
         isDraw:     isDraw,
         winner:     winner,
     }
 }
-
-// func RemakeGame(uuid string, field [3][3]int) *Game {
-
-// 	g := Game{
-// 		uuid: uuid,
-// 		board: &board{
-// 			field: [3][3]int{},
-// 		},
-// 	}
-
-// 	for i := 0; i < 3; i++ {
-// 		for j := 0; j < 3; j++ {
-// 			g.board.field[i][j] = field[i][j]
-// 		}
-// 	}
-
-// 	return &g
-// }
-
-// func (b *board) getField() [3][3]int {
-// 	return b.field
-// }
-
-// func generateSimpleID() string {
-// 	return fmt.Sprintf("game_%d_%d",
-// 		time.Now().UnixNano(),
-// 		time.Now().Unix())
-// }
-
-func (g *Game) check() bool {
-	return true
-}
-
 
 func (g *Game) ValidateBoard(newField [3][3]int) (bool, error, int, int) {
     currentField := g.GetField()
@@ -192,58 +147,6 @@ func (g *Game) miniMax(p int, aiPlayer int) int {
 	}
 }
 
-
-// func (g *Game) miniMax(p int, aiPlayer int) int {
-
-// 	if p == aiPlayer {
-
-// 		if g.board.CheckWin(p) {
-// 			return -10
-// 		}
-// 		if g.board.CheckWin(changePlayer(p)) {
-// 			return 10
-// 		}
-
-// 	} else {
-
-// 		if g.board.CheckWin(changePlayer(p)) {
-// 			return 10
-// 		}
-// 		if g.board.CheckWin(p) {
-// 			return -10
-// 		}
-
-// 	}
-
-// 	if g.IsBoardFull() {
-// 		return 0
-// 	}
-
-// 	score := -1000
-// 	for i := 0; i < 3; i++ {
-// 		for j := 0; j < 3; j++ {
-// 			if g.board.field[i][j] == 0 {
-
-// 				g.MakeMove(i, j, p)
-// 				res := g.miniMax(changePlayer(p), aiPlayer)
-
-// 				if res > score {
-// 					score = res
-// 				}
-
-// 				g.UndoMove(i, j)
-
-// 			}
-
-// 		}
-// 	}
-
-// 	if p != aiPlayer {
-// 		score *= -1
-// 	}
-// 	return score
-// }
-
 func changePlayer(p int) int {
 	if p == Player1 {
 		return Player2
@@ -269,29 +172,6 @@ func (board *board) CheckWin(p int) bool {
 	}
 
 	if board.field[0][2] == p && board.field[1][1] == p && board.field[2][0] == p {
-		return true
-	}
-
-	return false
-}
-
-func CheckWin(board [3][3]int, p int) bool {
-
-	for i := 0; i < 3; i++ {
-		if board[i][0] == p && board[i][1] == p && board[i][2] == p {
-			return true
-		}
-
-		if board[0][i] == p && board[1][i] == p && board[2][i] == p {
-			return true
-		}
-	}
-
-	if board[0][0] == p && board[1][1] == p && board[2][2] == p {
-		return true
-	}
-
-	if board[0][2] == p && board[1][1] == p && board[2][0] == p {
 		return true
 	}
 
@@ -340,21 +220,6 @@ func (g *Game) PrintBoard() {
 			g.board.field[i][2])
 	}
 }
-
-// func (g *Game) BoardText() string {
-// 	var res string
-// 	res += "UUID: " + g.uuid + "\n"
-// 	for i := 0; i < 3; i++ {
-// 		res += fmt.Sprintf("%d %d %d\n",
-// 				g.board.field[i][0],
-// 				g.board.field[i][1],
-// 				g.board.field[i][2])
-// 	}
-// 	res += "Is draw: " + strconv.FormatBool(g.isDraw) + "\n"
-// 	res += "Is finished: " + strconv.FormatBool(g.isFinished) + "\n"
-// 	res += "Winner: " + strconv.FormatInt(int64(g.winner), 10) + "\n"
-// 	return res
-// }
 
 func (g *Game) CheckMove(x int, y int, p int) (bool, error) {
 

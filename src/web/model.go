@@ -2,7 +2,6 @@ package web
 
 import "test/domain"
 
-// "test/domain"
 
 type service interface {
 	StartGame() (*domain.Game, error)
