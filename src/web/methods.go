@@ -21,7 +21,6 @@ func (web *Web) start(w http.ResponseWriter, req *http.Request) {
 		uuid := domain.GetUuid()
 		http.Redirect(w, req, fmt.Sprintf("/game/%s", uuid), http.StatusSeeOther)
 	} else {
-		// http.Error(w, "Ошибка старта игры", http.StatusInternalServerError)
 		http.Error(w, fmt.Sprintf("Ошибка старта игры: %v", err), http.StatusInternalServerError)
 	}
 }
@@ -39,12 +38,12 @@ func (web *Web) show(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.WriteHeader(http.StatusOK)
-	content := `<pre style="font-family: monospace; white-space: pre-wrap;">`
-	content += web.showTemplate(domain)
-
-	fmt.Fprintf(w, content)
+	format := req.URL.Query().Get("format")
+    if format == "json" {
+        web.showTemplateApi(domain, w)
+    } else {
+        web.showTemplate(domain, w)
+    }
 }
 
 func (web *Web) move(w http.ResponseWriter, req *http.Request) {
