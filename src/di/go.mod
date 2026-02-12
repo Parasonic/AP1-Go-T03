@@ -1,12 +1,12 @@
-module di
+module local.com/di
 
 go 1.25.5
 
 require (
-	datasource v0.0.0
-	domain v0.0.0
 	go.uber.org/fx v1.24.0
-	web v0.0.0
+	local.com/datasource v0.0.0
+	local.com/domain v0.0.0
+	local.com/web v0.0.0
 )
 
 require (
@@ -17,7 +17,7 @@ require (
 )
 
 replace (
-	datasource => ../datasource
-	domain => ../domain
-	web => ../web
+	local.com/datasource => ../datasource
+	local.com/domain => ../domain
+	local.com/web => ../web
 )

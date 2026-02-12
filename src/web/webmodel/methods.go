@@ -5,18 +5,18 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"domain"
+
+	domainerrors "local.com/domain"
 	// "web/templates"
 	// "domain/model"
 )
 
-func NewWeb(s service) *Web {
+func NewWeb(s Service) *Web {
 	res := Web{
 		service: s,
 	}
 	return &res
 }
-
 
 func RunWeb(web *Web) {
 	http.HandleFunc("/start", web.start)
@@ -51,11 +51,11 @@ func (web *Web) show(w http.ResponseWriter, req *http.Request) {
 	}
 
 	format := req.URL.Query().Get("format")
-    if format == "json" {
-        web.showTemplateApi(domain, w)
-    } else {
-        web.showTemplate(domain, w)
-    }
+	if format == "json" {
+		web.showTemplateApi(domain, w)
+	} else {
+		web.showTemplate(domain, w)
+	}
 }
 
 func (web *Web) move(w http.ResponseWriter, req *http.Request) {

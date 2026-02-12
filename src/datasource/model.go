@@ -1,4 +1,4 @@
-package sourcemodel
+package datasource
 
 import (
 	"sync"

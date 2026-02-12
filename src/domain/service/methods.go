@@ -1,22 +1,22 @@
 package service
 
 import (
-	"domain/model"
-	"domain"
+	domainerrors "local.com/domain"
+	"local.com/domain/model"
 )
 
 // "test/domain"
 
-func NewService(bd repo) *Service{
+func NewService(bd Repo) *Service {
 	service := Service{
-		repo: bd,
+		Repo: bd,
 	}
 	return &service
 }
 
 func (service *Service) StartGame() (*model.Game, error) {
-	uuid := service.repo.Create()
-	domain, err := service.repo.Read(uuid)
+	uuid := service.Repo.Create()
+	domain, err := service.Repo.Read(uuid)
 
 	if err != nil {
 		// domain.PrintBoard()
@@ -27,23 +27,22 @@ func (service *Service) StartGame() (*model.Game, error) {
 }
 
 func (service *Service) GetGame(uuid string) (*model.Game, error) {
-	domain, err := service.repo.Read(uuid)
+	domain, err := service.Repo.Read(uuid)
 
 	if err != nil {
 		return nil, err
 		// domain.PrintBoard()
-		} else {
+	} else {
 		return domain, nil
 	}
 }
 
-func (*Service) CheckData(uuid string, new [3][3]int) bool{
- 	return true
+func (*Service) CheckData(uuid string, new [3][3]int) bool {
+	return true
 }
 
-
 func (service *Service) MakeMove(uuid string, x int, y int) (*model.Game, error) {
-	domainGame, err := service.repo.Read(uuid)
+	domainGame, err := service.Repo.Read(uuid)
 
 	if err != nil {
 		return nil, err
@@ -70,8 +69,7 @@ func (service *Service) MakeMove(uuid string, x int, y int) (*model.Game, error)
 		domainGame.EvaluateGame()
 	}
 
-	service.repo.Update(uuid, domainGame)
+	service.Repo.Update(uuid, domainGame)
 
 	return domainGame, nil
 }
-

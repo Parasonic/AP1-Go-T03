@@ -1,14 +1,13 @@
 package webmodel
 
-import "domain/model"
+import "local.com/domain/model"
 
-
-type service interface {
+type Service interface {
 	StartGame() (*model.Game, error)
 	MakeMove(uuid string, x int, y int) (*model.Game, error)
 	GetGame(uuid string) (*model.Game, error)
 }
 
 type Web struct {
-	service service
+	service Service
 }

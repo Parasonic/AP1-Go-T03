@@ -1,7 +1,7 @@
-package sourcemodel
+package datasource
 
 import (
-	"domain/model"
+	"local.com/domain/model"
 )
 
 

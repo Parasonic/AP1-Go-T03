@@ -1,10 +1,10 @@
-package sourcemodel
+package datasource
 
 import (
 	"fmt"
-	"domain/model"
+	"local.com/domain/model"
 	"time"
-	"domain"
+	"local.com/domain"
 )
 
 func NewStorage() *storage {

@@ -1,7 +1,7 @@
 package main
 
 import (
-    "di"
+    "local.com/di"
     "go.uber.org/fx"
 )
 

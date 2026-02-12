@@ -2,7 +2,7 @@ package model
 
 import (
 	"fmt"
-	"domain"
+	"local.com/domain"
 )
 
 const Player1 = 1

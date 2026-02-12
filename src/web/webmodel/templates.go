@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"net/http"
-	"domain/model"
+	"local.com/domain/model"
 	"encoding/json"
 )
 
