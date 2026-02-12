@@ -1,7 +1,8 @@
-package domain
+package model
 
 import (
 	"fmt"
+	"domain"
 )
 
 const Player1 = 1
@@ -199,7 +200,7 @@ func (g *Game) IsBoardFull() bool {
 
 func (g *Game) IsGameFinished() (bool, error) {
 	if g.isFinished {
-		return true, ErrGameFinished
+		return true, domainerrors.ErrGameFinished
 	}
 	return false, nil
 }
@@ -224,11 +225,11 @@ func (g *Game) PrintBoard() {
 func (g *Game) CheckMove(x int, y int, p int) (bool, error) {
 
 	if x < 0 || x > 2 || y < 0 || y > 2 {
-		return false, ErrInvalidCoordinates
+		return false, domainerrors.ErrInvalidCoordinates
 	}
 
 	if g.board.field[x][y] != 0 {
-		return false, ErrInvalidCoordinates
+		return false, domainerrors.ErrInvalidCoordinates
 	}
 
 	return true, nil
@@ -242,7 +243,7 @@ func (g *Game) MakeMove(x int, y int, p int) (bool, error) {
 	}
 
 	if g.isFinished {
-		return false, ErrGameFinished
+		return false, domainerrors.ErrGameFinished
 	}
 
 	g.board.field[x][y] = p

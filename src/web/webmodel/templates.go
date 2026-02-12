@@ -1,15 +1,15 @@
-package web
+package webmodel
 
 import (
 	"fmt"
 	"strconv"
 	"net/http"
-	"test/domain"
+	"domain/model"
 	"encoding/json"
 )
 
 
-func (web *Web) showTemplate(game *domain.Game, w http.ResponseWriter) {
+func (web *Web) showTemplate(game *model.Game, w http.ResponseWriter) {
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
@@ -48,10 +48,9 @@ func (web *Web) showTemplate(game *domain.Game, w http.ResponseWriter) {
 	res += "\n" + "curl -X GET \"http://localhost:8090/game/" + dto.UUID + "/move?x=1&y=1\""
 
 	fmt.Fprintf(w, res)
-	// return res
 }
 
-func (web *Web) showTemplateApi(game *domain.Game, w http.ResponseWriter) {
+func (web *Web) showTemplateApi(game *model.Game, w http.ResponseWriter) {
     w.Header().Set("Content-Type", "application/json; charset=utf-8")
     w.WriteHeader(http.StatusOK)
     

@@ -1,4 +1,4 @@
-package domain
+package model
 
 
 func (g *Game) DomainDTO() GameDTO {

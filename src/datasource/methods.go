@@ -1,9 +1,10 @@
-package datasource
+package sourcemodel
 
 import (
 	"fmt"
-	"test/domain"
+	"domain/model"
 	"time"
+	"domain"
 )
 
 func NewStorage() *storage {
@@ -20,17 +21,17 @@ func (s *storage) Create() string {
 	return g.uuid
 }
 
-func (s *storage) Read(uuid string) (*domain.Game, error) {
+func (s *storage) Read(uuid string) (*model.Game, error) {
 	g, ok := s.bd.Load(uuid)
 
 	if ok {
 		return g.(*storageGame).gameDomainMapper(), nil
 	} else {
-		return nil, domain.ErrGameNotFound
+		return nil, domainerrors.ErrGameNotFound
 	}
 }
 
-func (s *storage) Update(uuid string, dg *domain.Game) bool {
+func (s *storage) Update(uuid string, dg *model.Game) bool {
 	sGame, ok := s.bd.Load(uuid)
 	if !ok {
 		return false

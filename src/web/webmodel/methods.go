@@ -1,11 +1,13 @@
-package web
+package webmodel
 
 import (
 	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
-	"test/domain"
+	"domain"
+	// "web/templates"
+	// "domain/model"
 )
 
 func NewWeb(s service) *Web {
@@ -13,6 +15,16 @@ func NewWeb(s service) *Web {
 		service: s,
 	}
 	return &res
+}
+
+
+func RunWeb(web *Web) {
+	http.HandleFunc("/start", web.start)
+	http.HandleFunc("GET /game/{UUID}", web.show)
+	http.HandleFunc("GET /game/{UUID}/move", web.move)
+	http.HandleFunc("POST /game/{UUID}/move", web.move)
+
+	http.ListenAndServe(":8090", nil)
 }
 
 func (web *Web) start(w http.ResponseWriter, req *http.Request) {
@@ -130,11 +142,11 @@ func (web *Web) convertBoard(param string) [3][3]int {
 func (web *Web) checkKey(board string) error {
 	if board == "" {
 		// http.Error(w, "Поле board обязательно", http.StatusBadRequest)
-		return domain.ErrInvalidData
+		return domainerrors.ErrInvalidData
 	}
 	if len(board) != 9 {
 		// http.Error(w, "Поле должно быть 9 символов", http.StatusBadRequest)
-		return domain.ErrInvalidData
+		return domainerrors.ErrInvalidData
 	}
 	return nil
 }

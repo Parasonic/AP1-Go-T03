@@ -1,11 +1,11 @@
-package datasource
+package sourcemodel
 
 import (
-	"test/domain"
+	"domain/model"
 )
 
 
-func domainDTOtoStorage(sg *storageGame, gameDTO *domain.GameDTO) {
+func domainDTOtoStorage(sg *storageGame, gameDTO *model.GameDTO) {
 	sg.uuid = gameDTO.UUID
 	sg.field = gameDTO.Board
 	sg.isFinished = gameDTO.IsFinished
@@ -13,7 +13,7 @@ func domainDTOtoStorage(sg *storageGame, gameDTO *domain.GameDTO) {
 	sg.isDraw = gameDTO.IsDraw
 }
 
-func (sg *storageGame) gameDomainMapper() *domain.Game {
-	res := domain.RemakeGame(sg.uuid, sg.field, sg.isFinished, sg.isDraw, sg.winner)
+func (sg *storageGame) gameDomainMapper() *model.Game {
+	res := model.RemakeGame(sg.uuid, sg.field, sg.isFinished, sg.isDraw, sg.winner)
 	return res
 }

@@ -1,4 +1,4 @@
-package domain
+package model
 
 type board struct {
 	field [3][3]int
