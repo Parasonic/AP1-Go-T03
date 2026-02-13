@@ -5,7 +5,6 @@ import (
 	"local.com/domain/model"
 )
 
-// "test/domain"
 
 func NewService(bd Repo) *Service {
 	service := Service{
@@ -19,7 +18,6 @@ func (service *Service) StartGame() (*model.Game, error) {
 	domain, err := service.Repo.Read(uuid)
 
 	if err != nil {
-		// domain.PrintBoard()
 		return nil, err
 	} else {
 		return domain, nil
@@ -31,7 +29,6 @@ func (service *Service) GetGame(uuid string) (*model.Game, error) {
 
 	if err != nil {
 		return nil, err
-		// domain.PrintBoard()
 	} else {
 		return domain, nil
 	}

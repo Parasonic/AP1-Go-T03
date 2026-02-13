@@ -18,54 +18,47 @@ func RemakeGame(uuid string, field [3][3]int, isFinished, isDraw bool, winner in
     }
 }
 
-func (g *Game) ValidateBoard(newField [3][3]int) (bool, error, int, int) {
-    currentField := g.GetField()
+// func (g *Game) ValidateBoard(newField [3][3]int) (bool, error, int, int) {
+//     currentField := g.GetField()
     
-    var changes int
-	var lastMoveX, lastMoveY int = -1, -1
+//     var changes int
+// 	var lastMoveX, lastMoveY int = -1, -1
     
-    // Проходим по всем клеткам
-    for i := 0; i < 3; i++ {
-        for j := 0; j < 3; j++ {
-            current := currentField[i][j]
-            new := newField[i][j]
+//     for i := 0; i < 3; i++ {
+//         for j := 0; j < 3; j++ {
+//             current := currentField[i][j]
+//             new := newField[i][j]
             
-            // Проверка на валидные значения
-            if new != 0 && new != Player1 && new != Player2 {
-                return false, fmt.Errorf("invalid value %d at position [%d][%d]", new, i, j), -1, -1
-            }
+//             if new != 0 && new != Player1 && new != Player2 {
+//                 return false, fmt.Errorf("invalid value %d at position [%d][%d]", new, i, j), -1, -1
+//             }
             
-            // Если клетка изменилась
-            if current != new {
-                changes++
-				lastMoveX, lastMoveY = i, j
+//             if current != new {
+//                 changes++
+// 				lastMoveX, lastMoveY = i, j
                 
-                // Нельзя изменить уже занятую клетку
-                if current != 0 {
-                    return false, fmt.Errorf("cell [%d][%d] was already occupied by player %d", 
-                        i, j, current), -1, -1
-                }
+//                 if current != 0 {
+//                     return false, fmt.Errorf("cell [%d][%d] was already occupied by player %d", 
+//                         i, j, current), -1, -1
+//                 }
                 
-                // Нельзя "очистить" клетку (поставить 0 вместо фигуры)
-                if new == 0 {
-                    return false, fmt.Errorf("cannot clear cell [%d][%d]", i, j), -1, -1
-                }
-            }
-        }
-    }
+//                 if new == 0 {
+//                     return false, fmt.Errorf("cannot clear cell [%d][%d]", i, j), -1, -1
+//                 }
+//             }
+//         }
+//     }
     
-    // Если изменений нет - поле валидно
-    if changes == 0 {
-        return true, nil, -1, -1
-    }
+//     if changes == 0 {
+//         return true, nil, -1, -1
+//     }
     
-    // Если больше одного изменения
-    if changes > 1 {
-        return false, fmt.Errorf("more than one move detected: %d changes", changes), -1, -1
-    }
+//     if changes > 1 {
+//         return false, fmt.Errorf("more than one move detected: %d changes", changes), -1, -1
+//     }
     
-    return true, nil, lastMoveX, lastMoveY
-}
+//     return true, nil, lastMoveX, lastMoveY
+// }
 
 
 func (g *Game) NextMove(p int) [2]int {
@@ -96,7 +89,6 @@ func (g *Game) NextMove(p int) [2]int {
 
 func (g *Game) miniMax(p int, aiPlayer int) int {
 
-	// Базовые случаи
 	if g.board.CheckWin(aiPlayer) {
 		return 10
 	}
@@ -108,9 +100,7 @@ func (g *Game) miniMax(p int, aiPlayer int) int {
 	}
 
 	if p == aiPlayer {
-		// Ход AI → максимум
 		best := -1000
-
 		for i := 0; i < 3; i++ {
 			for j := 0; j < 3; j++ {
 				if g.board.field[i][j] == 0 {
@@ -127,9 +117,7 @@ func (g *Game) miniMax(p int, aiPlayer int) int {
 		}
 		return best
 	} else {
-		// Ход противника → минимум
 		best := 1000
-
 		for i := 0; i < 3; i++ {
 			for j := 0; j < 3; j++ {
 				if g.board.field[i][j] == 0 {
