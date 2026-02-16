@@ -54,10 +54,10 @@ func ShowTemplate(game *model.Game, w http.ResponseWriter) {
     res += "\n" + `<a href="/start">Новая игра</a>`
     
 
-	res += "\n" + "Invoke-WebRequest -Uri \"http://localhost:8090/game/" + dto.UUID + "?format=json\" -Method GET -UseBasicParsing\""
-	res += "\n" + "Invoke-WebRequest -Uri \"http://localhost:8090/game/" + dto.UUID + "/move?x=1&y=1 -Method GET -UseBasicParsing\""
-	res += "\n" + "curl -X GET \"http://localhost:8090/game/" + dto.UUID + "\""
-	res += "\n" + "curl -X GET \"http://localhost:8090/game/" + dto.UUID + "/move?x=1&y=1\""
+	// res += "\n" + "Invoke-WebRequest -Uri \"http://localhost:8090/game/" + dto.UUID + "?format=json\" -Method GET -UseBasicParsing"
+	// res += "\n" + "Invoke-WebRequest -Uri \"http://localhost:8090/game/" + dto.UUID + "/move?x=1&y=1\" -Method POST -UseBasicParsing"
+	res += "\n\n" + "curl -X GET \"http://localhost:8090/game/" + dto.UUID + "?format=json\""
+	res += "\n" + "curl -X POST \"http://localhost:8090/game/" + dto.UUID + "/move?x=1&y=1&format=json\""
     
     fmt.Fprintf(w, "%s", res)
 }

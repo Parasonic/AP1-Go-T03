@@ -74,7 +74,21 @@ func (web *Web) Move(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	http.Redirect(w, req, fmt.Sprintf("/game/%s", uuid), http.StatusSeeOther)
+	domain, err := web.service.GetGame(uuid)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Ошибка: %v", err), http.StatusNotFound)
+		return
+	}
+
+	format := req.URL.Query().Get("format")
+	if format == "json" {
+		templates.ShowTemplateApi(domain, w)
+	} else {
+		// templates.ShowTemplate(domain, w)
+		http.Redirect(w, req, fmt.Sprintf("/game/%s", uuid), http.StatusSeeOther)
+	}
+
+	// http.Redirect(w, req, fmt.Sprintf("/game/%s", uuid), http.StatusSeeOther)
 }
 
 func (web *Web) convertCoordinats(x string, y string) (int, int, error) {
